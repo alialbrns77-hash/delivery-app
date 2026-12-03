@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4A6B2A">
+<link rel="manifest" href="manifest.json">
 <title>توصيلة</title>
 <style>
   * { box-sizing: border-box; margin: 0; font-family: system-ui, sans-serif; }
@@ -39,5 +40,9 @@
     <button class="btn">تسجيل الدخول</button>
     <p class="link">معندكش حساب؟ سجل دلوقتي</p>
   </div>
-</body>
-</html>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+</bod
