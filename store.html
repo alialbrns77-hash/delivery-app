@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4A6B2A">
+<title>المتجر</title>
+<style>
+  * { box-sizing: border-box; margin: 0; font-family: system-ui, sans-serif; }
+  body { background: #FBFAF6; padding-bottom: 120px; color: #222; }
+  .top { background: linear-gradient(135deg, #4A6B2A, #9CCB4F); color: #fff;
+    padding: 20px; border-radius: 0 0 30px 30px; }
+  .back { font-size: 15px; display: inline-block; margin-bottom: 14px; color: #fff;
+    text-decoration: none; }
+  .row { display: flex; gap: 14px; align-items: center; }
+  .pic { width: 70px; height: 70px; border-radius: 18px; background: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 38px; }
+  .row b { font-size: 22px; }
+  .row p { opacity: .9; margin-top: 4px; font-size: 14px; }
+  h3 { padding: 20px 20px 8px; }
+  .item { display: flex; justify-content: space-between; align-items: center;
+    background: #fff; margin: 0 20px 12px; padding: 14px 16px; border-radius: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+  .item b { font-size: 16px; }
+  .item small { display: block; color: #4A6B2A; font-weight: bold; margin-top: 4px; }
+  .qty { display: flex; align-items: center; gap: 12px; }
+  .qty button { width: 34px; height: 34px; border: 0; border-radius: 50%;
+    background: #9CCB4F; color: #fff; font-size: 20px; }
+  .qty button.minus { background: #F1F0EA; color: #555; }
+  .bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+    padding: 14px 20px 18px; border-top: 1px solid #eee; }
+  .sum { display: flex; justify-content: space-between; font-size: 14px;
+    color: #666; margin-bottom: 4px; }
+  .sum.total { font-size: 18px; font-weight: bold; color: #222; margin-bottom: 10px; }
+  .go { width: 100%; padding: 15px; border: 0; border-radius: 30px; color: #fff;
+    font-size: 18px; font-weight: bold;
+    background: linear-gradient(90deg, #4A6B2A, #9CCB4F); }
+</style>
+</head>
+<body>
+  <div class="top">
+    <a class="back" href="home.html">→ رجوع</a>
+    <div class="row">
+      <div class="pic" id="icon"></div>
+      <div><b id="name"></b><p id="desc"></p></div>
+    </div>
+  </div>
+
+  <h3>المنتجات</h3>
+  <div id="items"></div>
+
+  <div class="bar">
+    <div class="sum"><span>المنتجات</span><span id="sub">0 ج.م</span></div>
+    <div class="sum"><span>التوصيل</span><span id="fee">0 ج.م</span></div>
+    <div class="sum total"><span>الإجمالي</span><span id="total">0 ج.م</span></div>
+    <button class="go" onclick="order()">إتمام الطلب</button>
+  </div>
+
+<script>
+const stores = [
+  {name:"مطعم مشويات الأصيل", desc:"مشويات وسندوتشات", fee:25, icon:"🍖",
+   items:[["كباب نصف كيلو",180],["كفتة نصف كيلو",160],["سندوتش شيش",45],["أرز بالخلطة",25]]},
+  {name:"سوبر ماركت المدينة", desc:"جملة وقطاعي", fee:30, icon:"🛒",
+   items:[["أرز 1 كيلو",35],["سكر 1 كيلو",30],["زيت 1 لتر",70],["مكرونة",12]]},
+  {name:"خضار وفاكهة البلد", desc:"خضار وفاكهة طازجة", fee:20, icon:"🥬",
+   items:[["طماطم 1 كيلو",15],["بطاطس 1 كيلو",18],["موز 1 كيلو",40],["تفاح 1 كيلو",55]]},
+  {name:"عصائر الفرحة", desc:"عصائر طبيعية", fee:20, icon:"🥤",
+   items:[["عصير مانجو",35],["عصير فراولة",35],["ليمون بالنعناع",25],["قصب",20]]},
+  {name:"حلويات السعادة", desc:"تورت وبسبوسة وكنافة", fee:25, icon:"🍰",
+   items:[["بسبوسة 1 كيلو",120],["كنافة 1 كيلو",150],["تورتة صغيرة",200]]},
+  {name:"مستلزمات البيت", desc:"منظفات وأدوات منزلية", fee:30, icon:"🧴",
+   items:[["مسحوق غسيل",90],["سائل أطباق",35],["مطهر أرضيات",45]]},
+  {name:"تاكسي المدينة", desc:"توصيل داخل المدينة وخارجها", fee:30, icon:"🚕",
+   items:[["مشوار داخل المدينة",30],["مشوار خارج المدينة",80]]}
+];
+
+const i = parseInt(new URLSearchParams(location.search).get('i')) || 0;
+const s = stores[i] || stores[0];
+const qty = s.items.map(() => 0);
+
+document.getElementById('icon').textContent = s.icon;
+document.getElementById('name').textContent = s.name;
+document.getElementById('desc').textContent = s.desc;
+
+function draw() {
+  document.getElementById('items').innerHTML = s.items.map((it, k) => `
+    <div class="item">
+      <div><b>${it[0]}</b><small>${it[1]} ج.م</small></div>
+      <div class="qty">
+        ${qty[k] ? `<button class="minus" onclick="chg(${k},-1)">−</button><b>${qty[k]}</b>` : ''}
+        <button onclick="chg(${k},1)">+</button>
+      </div>
+    </div>`).join('');
+  const sub = s.items.reduce((a, it, k) => a + it[1] * qty[k], 0);
+  const fee = sub > 0 ? s.fee : 0;
+  document.getElementById('sub').textContent = sub + ' ج.م';
+  document.getElementById('fee').textContent = fee + ' ج.م';
+  document.getElementById('total').textContent = (sub + fee) + ' ج.م';
+}
+function chg(k, d) { qty[k] = Math.max(0, qty[k] + d); draw(); }
+function order() {
+  if (!qty.some(q => q > 0)) { alert('اختار منتج الأول'); return; }
+  alert('تمام! الطلب هيتبعت فعلًا لما نربط Firebase في الخطوة الجاية.');
+}
+draw();
+</script>
+</body>
+</html>
